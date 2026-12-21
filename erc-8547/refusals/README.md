@@ -33,10 +33,17 @@ outside Validation step 4 and counts in `uncitedEntries`, as the core says.
 
 ## 2. Evidence
 
-The verifier reads a source the agent does not control, described as in the core's `completeness` object:
+The verifier reads a source the agent does not control, described with field names from the core's `completeness` object:
 `source` (`<chain>/transfer-from` for a token, `<chain>/tx-from` for the native coin), `from`, `to`, `wallets`, `tokens` and `evidence`
 (`available`, `partial` or `unavailable`). With `tx-from` it also lists `contractWallets`, the checked
 wallets that have code (an EIP-7702 delegation included).
+
+`from` MUST be earlier than `to`; a verifier MUST reject a source where it is not. The verifier MUST read only
+finalized blocks, so `to` is never later than what is final. A block that can still be replaced shows nothing.
+
+For a token, `evidence` is about the listed tokens only: every `Transfer` of a listed token from a checked wallet
+is read, whoever sent the transaction, so a contract wallet does not make it `partial`. This is narrower than the
+core's `completeness`, which is about all of the wallet's actions.
 
 A transfer **matches** a refusal entry when all of these hold (the exact amount rule has one exception, below):
 
@@ -52,7 +59,8 @@ split inside one transaction.
 
 ## 3. Outcome
 
-Each refusal entry gets one outcome. A verifier MUST NOT collapse it into the core's results.
+Each refusal entry gets one outcome. A verifier MUST NOT collapse it into the core's results. Each entry is judged
+on its own, so one transfer can match several identical refusals.
 
 - `observed`: at least one transfer matches. This holds even when the evidence is partial, since what was seen
   was seen. Each match says whether another entry of the same day cites its transaction (`logged`). A logged
@@ -103,6 +111,9 @@ A profile report is a separate document, serialised with RFC 8785:
   is `unknown`.
 - It does not see a fee that the token takes without a `Transfer` event of its own: the amount then only shows
   under `related`. NFTs are out of scope.
+- A token outcome is only as good as the token contract. A contract can emit a `Transfer` naming any wallet, so
+  whoever controls the named token can make a refusal read `observed`. A consumer SHOULD NOT draw conclusions from
+  a token it does not trust.
 - It does not cover anything after `to`.
 - It does not prove the refusal was written before the fact. The entry's time is the agent's claim; the day's
   anchor only dates the log.
@@ -121,7 +132,8 @@ node check.mjs       # Node 24 or later, no dependencies
 python check.py      # signature check needs cryptography 48 or later, otherwise reported as skipped
 ```
 
-`read.mjs` reads the chain itself instead of taking transfers from a file:
+`read.mjs` reads the chain itself instead of taking transfers from a file. It uses only finalized blocks, so a day
+can be read in full some time after it ends, not at midnight UTC:
 
 ```
 node read.mjs https://sepolia.base.org example-attestation.json

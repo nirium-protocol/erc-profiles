@@ -38,7 +38,8 @@ node read.mjs https://base-sepolia.gateway.tenderly.co example-attestation.json
 ```
 
 Reading the chain's own coin needs a node that keeps past state. Many free nodes drop it after a while, and then
-the answer is `unknown`, never `not_observed`. The node above is one example that answered past queries on
+the answer is `unknown`, never `not_observed`. The reader also uses only finalized blocks, so a day can be read in
+full some time after it ends. The node above is one example that answered past queries on
 2026-12-21.
 
 ## What is in the folder

@@ -92,6 +92,8 @@ def evaluate(day, entries, signed, source, transfers):
     start = when(day + "T00:00:00Z")
     end = start + timedelta(days=1)
     cited = {e.split("|")[-1] for e in entries if e.split("|")[1:2] != ["refusal"]} - {""}
+    if not when(source["from"]) < when(source["to"]):
+        raise ValueError("rejected: from is not before to")
     results = []
     for index, text in enumerate(entries):
         if text.split("|")[1:2] != ["refusal"]:
@@ -165,7 +167,12 @@ def main():
     check(expected_message(altered) != att["message"], "altered amount no longer matches the signed message")
     check(all(c["entries"] == att["entries"] for c in data["cases"] if c.get("signed")), "A to C use the signed entry")
     for case in data["cases"]:
-        got = evaluate(case["day"], case["entries"], case["signedWallets"], case["source"], case["transfers"])
+        try:
+            got = evaluate(case["day"], case["entries"], case["signedWallets"], case["source"], case["transfers"])
+        except ValueError as error:
+            if not str(error).startswith("rejected"):
+                raise
+            got = "rejected"
         check(got == case["expected"], f'{case["id"]} {case["title"]}')
     print(f"{total - failed}/{total} pass" + (f", {skipped} skipped" if skipped else ""))
     sys.exit(1 if failed else 0)

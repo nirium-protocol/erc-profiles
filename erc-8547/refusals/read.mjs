@@ -46,7 +46,8 @@ export async function readSource(rpc, { day, entries, wallets }) {
   const tokens = [...new Set(refusals.map((f) => f[3]).filter((t) => t !== 'native'))];
   const wantNative = refusals.some((f) => f[3] === 'native');
   const stamp = async (n) => Number((await rpc('eth_getBlockByNumber', [qty(n), false])).timestamp);
-  const latest = Number(await rpc('eth_blockNumber', []));
+  // Only finalized blocks count: anything newer can still be replaced.
+  const latest = Number((await rpc('eth_getBlockByNumber', ['finalized', false])).number);
   const dayStart = Date.parse(`${day}T00:00:00Z`) / 1000;
   // Nothing before the earliest refusal can match it, and nodes keep recent state longer than old state.
   const times0 = refusals.map((f) => Math.floor(Date.parse(f[0]) / 1000)).filter((t) => t >= dayStart && t < dayStart + 86400);
@@ -57,8 +58,8 @@ export async function readSource(rpc, { day, entries, wallets }) {
   const first = await firstBlock(Math.max(0, latest - step), latest, async (n) => (await stamp(n)) >= start);
   const after = await firstBlock(first, latest, async (n) => (await stamp(n)) >= dayStart + 86400);
   const last = after - 1;
-  if (first > last) throw new Error(`no blocks yet for ${day}`);
-  // The window ends where the day ends, or at the last block seen if the day is still open.
+  if (first > last) throw new Error(`no finalized blocks yet for ${day}`);
+  // The window ends where the day ends, or at the last finalized block if that is earlier.
   const to = after <= latest ? dayStart + 86400 : (await stamp(latest)) + 1; // the window excludes `to`
 
   const transfers = [];
