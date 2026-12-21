@@ -157,6 +157,10 @@ the public test key, so the file shows the method, not anybody's conduct. `examp
 The token reader was also tried on somebody else's transfer on Polygon Amoy; native coin could not be read
 there, because the free node used did not keep old state.
 
+`read.mjs` was also run read-only on the Ethereum, Base, Arbitrum, Avalanche and Polygon mainnets on 2026-12-21,
+against one existing USDC transfer and one native coin transfer of third parties on each. All ten were found. The
+refusal entries for that check were unsigned test entries held in memory, and no address is published.
+
 A reader needs a node that still serves the day's logs and, for the native coin, past account state. Free nodes
 often keep that state only for a short time. When a node cannot serve it, the outcome is `unknown`, never
 `not_observed`. `read.mjs` starts its window at the earliest refusal, which is all section 3 requires.
