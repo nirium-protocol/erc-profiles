@@ -55,6 +55,7 @@ const ENTRY = /^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]
 export function evaluate(day, entries, signedWallets, source, transfers) {
   const dayStart = Date.parse(`${day}T00:00:00Z`);
   const dayEnd = dayStart + 86_400_000;
+  if (!(Date.parse(source.from) < Date.parse(source.to))) throw new Error('rejected: from is not before to');
   const refusals = [];
   entries.forEach((text, index) => {
     if (text.split('|')[1] !== 'refusal') return;
@@ -107,7 +108,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!signedOk) failed++;
   console.log(`${signedOk ? 'PASS' : 'FAIL'} signed refusal verifies, altered amount does not, A to C use it`);
   for (const c of cases) {
-    const got = JSON.stringify(evaluate(c.day, c.entries, c.signedWallets, c.source, c.transfers));
+    let got;
+    try { got = JSON.stringify(evaluate(c.day, c.entries, c.signedWallets, c.source, c.transfers)); }
+    catch (e) { if (!e.message.startsWith('rejected')) throw e; got = '"rejected"'; }
     const ok = got === JSON.stringify(c.expected);
     if (!ok) failed++;
     console.log(`${ok ? 'PASS' : 'FAIL'} ${c.id} ${c.title}${ok ? '' : `\n  got ${got}`}`);
