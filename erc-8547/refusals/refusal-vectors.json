@@ -757,6 +757,118 @@
           "outcome": "not_observed"
         }
       ]
+    },
+    {
+      "id": "U",
+      "title": "token fee: recipient and fee add up to the refused amount",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0xabababababababababababababababababababababababababababababababab",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "4900000",
+          "time": "2026-12-20T10:05:00Z"
+        },
+        {
+          "tx": "0xabababababababababababababababababababababababababababababababab",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xfefefefefefefefefefefefefefefefefefefefe",
+          "amount": "100000",
+          "time": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "observed",
+          "matches": [
+            {
+              "tx": "0xabababababababababababababababababababababababababababababababab",
+              "logged": false,
+              "basis": "total"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "split inside one transaction adds up to the refused amount",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "2500000",
+          "time": "2026-12-20T10:05:00Z"
+        },
+        {
+          "tx": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+          "amount": "2500000",
+          "time": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "observed",
+          "matches": [
+            {
+              "tx": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+              "logged": false,
+              "basis": "total"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

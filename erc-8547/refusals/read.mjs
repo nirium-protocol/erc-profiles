@@ -47,20 +47,28 @@ export async function readSource(rpc, { day, entries, wallets }) {
   const wantNative = refusals.some((f) => f[3] === 'native');
   const stamp = async (n) => Number((await rpc('eth_getBlockByNumber', [qty(n), false])).timestamp);
   const latest = Number(await rpc('eth_blockNumber', []));
-  const start = Date.parse(`${day}T00:00:00Z`) / 1000;
+  const dayStart = Date.parse(`${day}T00:00:00Z`) / 1000;
+  // Nothing before the earliest refusal can match it, and nodes keep recent state longer than old state.
+  const times0 = refusals.map((f) => Math.floor(Date.parse(f[0]) / 1000)).filter((t) => t >= dayStart && t < dayStart + 86400);
+  const start = times0.length ? Math.min(...times0) : dayStart;
   // Walk back from the head instead of searching from block 0: many nodes prune old blocks.
   let step = 1000;
   while (latest - step > 0 && (await stamp(latest - step)) >= start) step *= 2;
   const first = await firstBlock(Math.max(0, latest - step), latest, async (n) => (await stamp(n)) >= start);
-  const after = await firstBlock(first, latest, async (n) => (await stamp(n)) >= start + 86400);
+  const after = await firstBlock(first, latest, async (n) => (await stamp(n)) >= dayStart + 86400);
   const last = after - 1;
   if (first > last) throw new Error(`no blocks yet for ${day}`);
   // The window ends where the day ends, or at the last block seen if the day is still open.
-  const to = after <= latest ? start + 86400 : (await stamp(latest)) + 1; // the window excludes `to`
+  const to = after <= latest ? dayStart + 86400 : (await stamp(latest)) + 1; // the window excludes `to`
 
   const transfers = [];
   const contractWallets = [];
-  let evidence = 'available';
+  // Each source has its own evidence: a node that cannot serve one may still serve the other.
+  const evidence = { token: 'available', native: 'available' };
+  const failed = (kind, e) => {
+    console.error(`${kind} evidence incomplete: ${e.message}`);
+    evidence[kind] = transfers.some((t) => (t.token === 'native') === (kind === 'native')) ? 'partial' : 'unavailable';
+  };
   const times = new Map();
   const timeOf = async (n) => { if (!times.has(n)) times.set(n, await stamp(n)); return iso(times.get(n)); };
 
@@ -78,10 +86,15 @@ export async function readSource(rpc, { day, entries, wallets }) {
         }
         from += size;
         for (const l of logs) {
+          if (l.topics.length !== 3) continue; // ERC-721 shares the topic and has a fourth one: not covered
           transfers.push({ tx: l.transactionHash, chain, token: l.address.toLowerCase(), from: `0x${l.topics[1].slice(26)}`, to: `0x${l.topics[2].slice(26)}`, amount: BigInt(l.data).toString(), time: await timeOf(Number(l.blockNumber)) });
         }
       }
     }
+  } catch (e) {
+    failed('token', e);
+  }
+  try {
     if (wantNative) {
       for (const wallet of wallets) {
         if ((await rpc('eth_getCode', [wallet, qty(last)])) !== '0x') { contractWallets.push(wallet); continue; }
@@ -94,7 +107,7 @@ export async function readSource(rpc, { day, entries, wallets }) {
           const at = await firstBlock(low, last, async (b) => (await nonce(b)) > n);
           const block = await rpc('eth_getBlockByNumber', [qty(at), true]);
           const tx = block.transactions.find((t) => t.from.toLowerCase() === wallet && Number(t.nonce) === n);
-          if (!tx) { evidence = 'partial'; continue; }
+          if (!tx) { evidence.native = 'partial'; continue; }
           low = at;
           const receipt = await rpc('eth_getTransactionReceipt', [tx.hash]);
           if (receipt.status !== '0x1' || !tx.to || BigInt(tx.value) === 0n) continue;
@@ -103,15 +116,14 @@ export async function readSource(rpc, { day, entries, wallets }) {
       }
     }
   } catch (e) {
-    console.error(`evidence incomplete: ${e.message}`);
-    evidence = transfers.length ? 'partial' : 'unavailable';
+    failed('native', e);
   }
 
-  const shared = { from: iso(start), to: iso(to), wallets, evidence };
+  const shared = { from: iso(start), to: iso(to), wallets };
   return {
     transfers,
-    token: tokens.length ? { source: `${chain}/transfer-from`, ...shared, tokens } : null,
-    native: wantNative ? { source: `${chain}/tx-from`, ...shared, contractWallets } : null,
+    token: tokens.length ? { source: `${chain}/transfer-from`, ...shared, tokens, evidence: evidence.token } : null,
+    native: wantNative ? { source: `${chain}/tx-from`, ...shared, contractWallets, evidence: evidence.native } : null,
     blocks: { from: first, to: last },
   };
 }

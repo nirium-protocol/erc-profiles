@@ -70,9 +70,15 @@ export function evaluate(day, entries, signedWallets, source, transfers) {
         && Date.parse(t.time) >= at && Date.parse(t.time) < Date.parse(source.to))
       .sort((a, b) => (a.tx < b.tx ? -1 : a.tx > b.tx ? 1 : 0));
     const exact = (t) => t.to === recipient && t.amount === amount;
-    const matches = later.filter(exact).map((t) => ({ tx: t.tx, logged: cited.has(t.tx) }));
+    // A token that takes a fee emits the recipient's part and the fee apart, in one transaction.
+    const sent = new Map();
+    for (const t of later) sent.set(t.tx + t.from, (sent.get(t.tx + t.from) ?? 0n) + BigInt(t.amount));
+    const gross = new Set(later.filter((t) => t.to === recipient && !exact(t) && sent.get(t.tx + t.from) === BigInt(amount)).map((t) => t.tx));
+    for (const t of later.filter(exact)) gross.delete(t.tx);
+    const matches = [...new Set(later.filter((t) => exact(t) || gross.has(t.tx)).map((t) => t.tx))]
+      .map((tx) => ({ tx, logged: cited.has(tx), ...(gross.has(tx) ? { basis: 'total' } : {}) }));
     // Not a match, but worth a look: other amounts to the same recipient, and unlogged payments to anyone else.
-    const near = later.filter((t) => !exact(t) && (t.to === recipient || !cited.has(t.tx)));
+    const near = later.filter((t) => !exact(t) && !gross.has(t.tx) && (t.to === recipient || !cited.has(t.tx)));
     const extra = {};
     if (near.length) extra.related = near.map((t) => ({ tx: t.tx, to: t.to, amount: t.amount, logged: cited.has(t.tx) }));
     const same = near.filter((t) => t.to === recipient);

@@ -107,8 +107,14 @@ def evaluate(day, entries, signed, source, transfers):
              and t["from"] in checked and at <= when(t["time"]) < when(source["to"])),
             key=lambda t: t["tx"])
         exact = lambda t: (t["to"], t["amount"]) == (recipient, amount)
-        found = [{"tx": t["tx"], "logged": t["tx"] in cited} for t in later if exact(t)]
-        near = [t for t in later if not exact(t) and (t["to"] == recipient or t["tx"] not in cited)]
+        sent = {}
+        for t in later:
+            sent[t["tx"], t["from"]] = sent.get((t["tx"], t["from"]), 0) + int(t["amount"])
+        gross = {t["tx"] for t in later if t["to"] == recipient and sent[t["tx"], t["from"]] == int(amount)}
+        gross -= {t["tx"] for t in later if exact(t)}
+        found = [{"tx": tx, "logged": tx in cited, **({"basis": "total"} if tx in gross else {})}
+                 for tx in dict.fromkeys(t["tx"] for t in later if exact(t) or t["tx"] in gross)]
+        near = [t for t in later if not exact(t) and t["tx"] not in gross and (t["to"] == recipient or t["tx"] not in cited)]
         extra = {}
         if near:
             extra["related"] = [{"tx": t["tx"], "to": t["to"], "amount": t["amount"], "logged": t["tx"] in cited}

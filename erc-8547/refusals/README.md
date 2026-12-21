@@ -38,12 +38,17 @@ The verifier reads a source the agent does not control, described as in the core
 (`available`, `partial` or `unavailable`). With `tx-from` it also lists `contractWallets`, the checked
 wallets that have code (an EIP-7702 delegation included).
 
-A transfer **matches** a refusal entry when all of these hold:
+A transfer **matches** a refusal entry when all of these hold (the exact amount rule has one exception, below):
 
 - same chain, token and recipient, and exactly the same amount (for `native`, the `to` and `value` of a
   successful transaction);
 - sent from a wallet of the day's signed wallet set, or from a wallet the verifier checked;
 - block time at or after the entry's time, and before `to`.
+
+A token may take a fee out of the amount sent, so the recipient gets less than the agent named. A transaction
+also matches when it sends something to the recipient and all the transfers of that token from the same wallet in
+it add up to exactly the refused amount. Such a match carries `"basis":"total"`: it can be a fee, or one payment
+split inside one transaction.
 
 ## 3. Outcome
 
@@ -96,6 +101,8 @@ A profile report is a separate document, serialised with RFC 8785:
 - Nothing here can find a wallet the agent did not declare: any address could be its own.
 - It does not see native coin sent from inside a contract wallet: that needs transaction traces, so the outcome
   is `unknown`.
+- It does not see a fee that the token takes without a `Transfer` event of its own: the amount then only shows
+  under `related`. NFTs are out of scope.
 - It does not cover anything after `to`.
 - It does not prove the refusal was written before the fact. The entry's time is the agent's claim; the day's
   anchor only dates the log.
@@ -126,7 +133,21 @@ the public test key, so the file shows the method, not anybody's conduct. `examp
 `read.mjs` returned while that day was still open: the two sent payments are `observed`, and the two others are
 `unknown` (`window_not_covered`). Run again after the day ends, they can become `not_observed`.
 
-A reader needs a node that still serves the day's logs and state. When it cannot, the outcome is `unknown`.
+`runs/` holds the same exercise on test networks, read on 2026-12-21 while the day was still open:
+
+| Network | Token transfer | Native coin transfer |
+|---|---|---|
+| Base Sepolia | observed | observed |
+| Arbitrum Sepolia | observed | observed |
+| Avalanche Fuji | observed | observed |
+| Base Sepolia, test token that keeps 2% | observed, `basis: total` | not applicable |
+
+The token reader was also tried on somebody else's transfer on Polygon Amoy; native coin could not be read
+there, because the free node used did not keep old state.
+
+A reader needs a node that still serves the day's logs and, for the native coin, past account state. Free nodes
+often keep that state only for a short time. When a node cannot serve it, the outcome is `unknown`, never
+`not_observed`. `read.mjs` starts its window at the earliest refusal, which is all section 3 requires.
 
 ## Copyright
 
