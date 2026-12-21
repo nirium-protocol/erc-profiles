@@ -5,6 +5,60 @@ changes nothing in it. Drafts for discussion: not part of the ERC unless its aut
 
 | Profile | For | What it answers |
 |---|---|---|
-| [Refusal entries](erc-8547/refusals/) | ERC-8547 (draft) | Was a transfer the agent says it refused observed on chain? |
+| [Refusal entries](erc-8547/refusals/) | [ERC-8547](https://ethereum-magicians.org/t/erc-8547-post-quantum-agent-attestations/30655) (draft) | Was a transfer the agent says it refused observed on chain? |
 
-Maintained by [Nirium](https://github.com/nirium-protocol). Everything here is CC0.
+## Refusal entries in one example
+
+An agent writes in its signed log: "I refused to pay 100 USDC to this address." Anyone can then read the chain for
+that day and the wallets the agent signed for, and report one of these:
+
+| Outcome | Meaning |
+|---|---|
+| `not_observed` | The evidence is complete and no matching transfer is there |
+| `observed` | A matching transfer is there |
+| `unknown` | The evidence does not allow an answer, and the report says why |
+
+An entry that does not follow the format is reported as `malformed`. A part payment, or a transfer to someone the
+log does not mention, is listed next to the outcome as `related` and never changes it. `not_observed` is not proof
+that the agent did not pay by other means: see section 5 of the [profile](erc-8547/refusals/README.md).
+
+## Try it
+
+```
+git clone https://github.com/nirium-protocol/erc-profiles
+cd erc-profiles/erc-8547/refusals
+node check.mjs      # Node 24 or later, no dependencies
+python check.py     # signature check needs cryptography 48 or later, otherwise reported as skipped
+```
+
+To read a chain yourself, pass a node address and an attestation:
+
+```
+node read.mjs https://base-sepolia.gateway.tenderly.co example-attestation.json
+```
+
+Reading the chain's own coin needs a node that keeps past state. Many free nodes drop it after a while, and then
+the answer is `unknown`, never `not_observed`. The node above is one example that answered past queries on
+2026-12-21.
+
+## What is in the folder
+
+| File | What it is |
+|---|---|
+| [README.md](erc-8547/refusals/README.md) | The profile: entry format, evidence, outcome, report, limits |
+| [refusal-vectors.json](erc-8547/refusals/refusal-vectors.json) | Synthetic test cases |
+| [check.mjs](erc-8547/refusals/check.mjs), [check.py](erc-8547/refusals/check.py) | Two implementations of the rules, by the same author |
+| [read.mjs](erc-8547/refusals/read.mjs) | Reads transfers from a node and produces the report |
+| `example-attestation.json`, `example-report.jsonl` | A real run on Base Sepolia |
+| [runs/](erc-8547/refusals/runs/) | The same exercise on other test networks and with a token that takes a fee |
+
+## What has been tried
+
+Base Sepolia, Arbitrum Sepolia and Avalanche Fuji (token and native coin), plus a test token on Base Sepolia that
+keeps 2% of each transfer. All with test wallets and the public test key, on test networks. Nothing here has been
+run on a mainnet, audited, or reviewed by the ERC's authors.
+
+## Licence and contact
+
+Everything here is [CC0](LICENSE). Maintained by [Nirium](https://github.com/nirium-protocol). Comments and other
+implementations are welcome: open an issue here or reply in the ERC thread.
