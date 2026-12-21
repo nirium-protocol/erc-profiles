@@ -102,13 +102,22 @@ def evaluate(day, entries, signed, source, transfers):
             continue
         at, chain, token, recipient, amount = when(match[1]), match[2], match[3], match[4], match[5]
         checked = set(signed or []) | set(source["wallets"])
-        found = sorted(
-            ({"tx": t["tx"], "logged": t["tx"] in cited} for t in transfers
-             if (t["chain"], t["token"], t["to"], t["amount"]) == (chain, token, recipient, amount)
+        later = sorted(
+            (t for t in transfers if (t["chain"], t["token"]) == (chain, token)
              and t["from"] in checked and at <= when(t["time"]) < when(source["to"])),
-            key=lambda m: m["tx"])
+            key=lambda t: t["tx"])
+        exact = lambda t: (t["to"], t["amount"]) == (recipient, amount)
+        found = [{"tx": t["tx"], "logged": t["tx"] in cited} for t in later if exact(t)]
+        near = [t for t in later if not exact(t) and (t["to"] == recipient or t["tx"] not in cited)]
+        extra = {}
+        if near:
+            extra["related"] = [{"tx": t["tx"], "to": t["to"], "amount": t["amount"], "logged": t["tx"] in cited}
+                                for t in near]
+        same = [int(t["amount"]) for t in near if t["to"] == recipient]
+        if same:
+            extra["sameRecipientTotal"] = str(sum(same))
         if found:
-            results.append({"entry": index, "outcome": "observed", "matches": found})
+            results.append({"entry": index, "outcome": "observed", "matches": found, **extra})
             continue
         native = token == "native"
         kind = "tx-from" if native else "transfer-from"
@@ -123,8 +132,8 @@ def evaluate(day, entries, signed, source, transfers):
             ("evidence_not_available", lambda: source["evidence"] != "available"),
         ]
         reason = next((name for name, applies in reasons if applies()), None)
-        results.append({"entry": index, "outcome": "unknown", "reason": reason} if reason
-                       else {"entry": index, "outcome": "not_observed"})
+        results.append({"entry": index, "outcome": "unknown", "reason": reason, **extra} if reason
+                       else {"entry": index, "outcome": "not_observed", **extra})
     return results
 
 

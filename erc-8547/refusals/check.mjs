@@ -64,12 +64,20 @@ export function evaluate(day, entries, signedWallets, source, transfers) {
     const [, , chain, token, recipient, amount] = m;
     const wallets = new Set([...(signedWallets ?? []), ...source.wallets]);
     const cited = new Set(entries.map((e) => e.split('|')).filter((f) => f[1] !== 'refusal').map((f) => f.at(-1)).filter(Boolean));
-    const matches = transfers
-      .filter((t) => t.chain === chain && t.token === token && t.to === recipient && t.amount === amount
-        && wallets.has(t.from) && Date.parse(t.time) >= at && Date.parse(t.time) < Date.parse(source.to))
-      .map((t) => ({ tx: t.tx, logged: cited.has(t.tx) }))
-      .sort((a, b) => (a.tx < b.tx ? -1 : 1));
-    if (matches.length) { refusals.push({ entry: index, outcome: 'observed', matches }); return; }
+    // Everything of that token the checked wallets sent after the refusal, inside the window.
+    const later = transfers
+      .filter((t) => t.chain === chain && t.token === token && wallets.has(t.from)
+        && Date.parse(t.time) >= at && Date.parse(t.time) < Date.parse(source.to))
+      .sort((a, b) => (a.tx < b.tx ? -1 : a.tx > b.tx ? 1 : 0));
+    const exact = (t) => t.to === recipient && t.amount === amount;
+    const matches = later.filter(exact).map((t) => ({ tx: t.tx, logged: cited.has(t.tx) }));
+    // Not a match, but worth a look: other amounts to the same recipient, and unlogged payments to anyone else.
+    const near = later.filter((t) => !exact(t) && (t.to === recipient || !cited.has(t.tx)));
+    const extra = {};
+    if (near.length) extra.related = near.map((t) => ({ tx: t.tx, to: t.to, amount: t.amount, logged: cited.has(t.tx) }));
+    const same = near.filter((t) => t.to === recipient);
+    if (same.length) extra.sameRecipientTotal = same.reduce((sum, t) => sum + BigInt(t.amount), 0n).toString();
+    if (matches.length) { refusals.push({ entry: index, outcome: 'observed', matches, ...extra }); return; }
     const reason = !signedWallets ? 'no_signed_wallet_set'
       : !signedWallets.every((w) => source.wallets.includes(w)) ? 'wallet_not_covered'
       : !source.source.startsWith(`${chain}/`) ? 'chain_not_covered'
@@ -79,7 +87,7 @@ export function evaluate(day, entries, signedWallets, source, transfers) {
       : !(Date.parse(source.from) <= at && Date.parse(source.to) >= dayEnd) ? 'window_not_covered'
       : source.evidence !== 'available' ? 'evidence_not_available'
       : null;
-    refusals.push(reason ? { entry: index, outcome: 'unknown', reason } : { entry: index, outcome: 'not_observed' });
+    refusals.push({ entry: index, ...(reason ? { outcome: 'unknown', reason } : { outcome: 'not_observed' }), ...extra });
   });
   return refusals;
 }

@@ -63,6 +63,15 @@ Each refusal entry gets one outcome. A verifier MUST NOT collapse it into the co
 
 A signature alone never yields `not_observed`.
 
+### Related transfers
+
+The outcome only answers for the exact transfer. A verifier MUST also list, as `related`, every other transfer of
+that token by a checked wallet at or after the entry's time and before `to` that either goes to the same recipient
+(another amount, such as a split payment) or is cited by no entry of the day (such as a payment to another
+account). Each has `tx`, `to`, `amount` and `logged`. `sameRecipientTotal` adds up the related amounts sent to the
+refused recipient. `related` does not change the outcome and is not a finding of wrongdoing: the chain shows the
+transfers, not why they were made.
+
 ## 4. Report
 
 A profile report is a separate document, serialised with RFC 8785:
@@ -74,18 +83,20 @@ A profile report is a separate document, serialised with RFC 8785:
 ```
 
 `messageHash` is the core's. `entry` is the zero-based index in the day's `entries`. `matches` (tx hash and
-`logged`, sorted by hash) is present only when the outcome is `observed`; `reason` only when it is `unknown`.
+`logged`, sorted by hash) is present only when the outcome is `observed`; `reason` only when it is `unknown`;
+`related` and `sameRecipientTotal` only when there is something to list. `related` is sorted by hash.
 
 ## 5. What `not_observed` does not say
 
 - It does not prove the agent refused. It says the described transfer was not seen.
 - `observed` does not prove the agent lied. It says a transfer of that shape happened afterwards: a recurring
   payment of the same amount to the same recipient matches too.
-- It does not cover a different amount, recipient, token or chain. Splitting one payment into two avoids the
-  match.
+- The outcome does not cover a different amount or recipient: a split payment or another account is listed under
+  `related`, not counted as a match. Another token or chain is not looked at.
+- Nothing here can find a wallet the agent did not declare: any address could be its own.
 - It does not see native coin sent from inside a contract wallet: that needs transaction traces, so the outcome
   is `unknown`.
-- It does not cover wallets outside the checked set, or anything after `to`.
+- It does not cover anything after `to`.
 - It does not prove the refusal was written before the fact. The entry's time is the agent's claim; the day's
   anchor only dates the log.
 

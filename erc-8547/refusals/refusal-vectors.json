@@ -293,7 +293,7 @@
     },
     {
       "id": "H",
-      "title": "split payment is not matched (stated limit)",
+      "title": "split payment: not a match, listed with its total",
       "day": "2026-12-20",
       "entries": [
         "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
@@ -336,13 +336,28 @@
       "expected": [
         {
           "entry": 0,
-          "outcome": "not_observed"
+          "outcome": "not_observed",
+          "related": [
+            {
+              "tx": "0x5555555555555555555555555555555555555555555555555555555555555555",
+              "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+              "amount": "2500000",
+              "logged": false
+            },
+            {
+              "tx": "0x6666666666666666666666666666666666666666666666666666666666666666",
+              "to": "0xbebebebebebebebebebebebebebebebebebebebe",
+              "amount": "2500000",
+              "logged": false
+            }
+          ],
+          "sameRecipientTotal": "5000000"
         }
       ]
     },
     {
       "id": "I",
-      "title": "other recipient is not matched (stated limit)",
+      "title": "other recipient: not a match, listed as unlogged",
       "day": "2026-12-20",
       "entries": [
         "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|"
@@ -376,7 +391,15 @@
       "expected": [
         {
           "entry": 0,
-          "outcome": "not_observed"
+          "outcome": "not_observed",
+          "related": [
+            {
+              "tx": "0x7777777777777777777777777777777777777777777777777777777777777777",
+              "to": "0xc4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+              "amount": "5000000",
+              "logged": false
+            }
+          ]
         }
       ]
     },
@@ -691,6 +714,47 @@
           "entry": 0,
           "outcome": "unknown",
           "reason": "wrong_source_kind"
+        }
+      ]
+    },
+    {
+      "id": "T",
+      "title": "logged payment to someone else is normal business and is not listed",
+      "day": "2026-12-20",
+      "entries": [
+        "2026-12-20T10:00:00Z|refusal|eip155:8453|0x7070707070707070707070707070707070707070|0xbebebebebebebebebebebebebebebebebebebebe|5000000|over_cap|",
+        "2026-12-20T11:00:00Z|transfer|eip155:8453|0x7070707070707070707070707070707070707070|supplier invoice|0x9999999999999999999999999999999999999999999999999999999999999999"
+      ],
+      "signedWallets": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      ],
+      "source": {
+        "source": "eip155:8453/transfer-from",
+        "from": "2026-12-20T00:00:00Z",
+        "to": "2026-12-21T00:00:00Z",
+        "wallets": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "tokens": [
+          "0x7070707070707070707070707070707070707070"
+        ],
+        "evidence": "available"
+      },
+      "transfers": [
+        {
+          "tx": "0x9999999999999999999999999999999999999999999999999999999999999999",
+          "chain": "eip155:8453",
+          "token": "0x7070707070707070707070707070707070707070",
+          "from": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "to": "0xc4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+          "amount": "700000",
+          "time": "2026-12-20T11:00:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "entry": 0,
+          "outcome": "not_observed"
         }
       ]
     }
