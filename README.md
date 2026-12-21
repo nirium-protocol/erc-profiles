@@ -56,8 +56,10 @@ full some time after it ends. The node above is one example that answered past q
 ## What has been tried
 
 Base Sepolia, Arbitrum Sepolia and Avalanche Fuji (token and native coin), plus a test token on Base Sepolia that
-keeps 2% of each transfer. All with test wallets and the public test key, on test networks. Nothing here has been
-run on a mainnet, audited, or reviewed by the ERC's authors.
+keeps 2% of each transfer, all with test wallets and the public test key. The reader was also run read-only on the
+Ethereum, Base, Arbitrum, Avalanche and Polygon mainnets, where it found one existing USDC and one native coin
+transfer of third parties on each. Nothing here has sent funds on a mainnet, been audited, or been reviewed by the
+ERC's authors.
 
 ## Licence and contact
 
