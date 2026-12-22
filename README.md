@@ -7,6 +7,12 @@ changes nothing in it. Drafts for discussion: not part of the ERC unless its aut
 |---|---|---|
 | [Refusal entries](erc-8547/refusals/) | [ERC-8547](https://ethereum-magicians.org/t/erc-8547-post-quantum-agent-attestations/30655) (draft) | Was a transfer the agent says it refused observed on chain? |
 
+[![Checks](https://github.com/nirium-protocol/erc-profiles/actions/workflows/checks.yml/badge.svg)](https://github.com/nirium-protocol/erc-profiles/actions/workflows/checks.yml)
+
+Status of the refusal profile, as of 2026-12-22: the ERC's author asked for it as an optional profile and a pull
+request that adds it to his branch is open ([alextitonis/ERCs#1](https://github.com/alextitonis/ERCs/pull/1)). Until
+it is merged and the ERC names it, it is not part of the ERC.
+
 ## Refusal entries in one example
 
 An agent writes in its signed log: "I refused to pay 100 USDC to this address." Anyone can then read the chain for
@@ -40,7 +46,7 @@ node read.mjs https://base-sepolia.gateway.tenderly.co example-attestation.json
 Reading the chain's own coin needs a node that keeps past state. Many free nodes drop it after a while, and then
 the answer is `unknown`, never `not_observed`. The reader also uses only finalized blocks, so a day can be read in
 full some time after it ends. The node above is one example that answered past queries on
-2026-12-21.
+2026-12-21 and 2026-12-22.
 
 ## What is in the folder
 
@@ -56,12 +62,20 @@ full some time after it ends. The node above is one example that answered past q
 ## What has been tried
 
 Base Sepolia, Arbitrum Sepolia and Avalanche Fuji (token and native coin), plus a test token on Base Sepolia that
-keeps 2% of each transfer, all with test wallets and the public test key. The reader was also run read-only on the
-Ethereum, Base, Arbitrum, Avalanche and Polygon mainnets, where it found one existing USDC and one native coin
-transfer of third parties on each. Nothing here has sent funds on a mainnet, been audited, or been reviewed by the
-ERC's authors.
+keeps 2% of each transfer, all with test wallets and the public test key. Each was read twice: on 2026-12-21 while
+the day was still open, and on 2026-12-22 about 02:15 UTC after it ended, using finalized blocks only. The payments
+that were sent are `observed`. The ones that were not sent were `unknown` on the first read and are `not_observed` on
+the second.
+
+The reader was also run read-only on the Ethereum, Base, Arbitrum, Avalanche and Polygon mainnets on 2026-12-21,
+where it found one existing USDC and one native coin transfer of third parties on each.
+
+Both implementations of the rules pass their cases: 31 in Node and 35 in Python (34 without the signature check,
+which is skipped unless `cryptography` 48 or later is installed). Nothing here has sent funds on a mainnet or been audited, and the profile
+is not part of the ERC yet.
 
 ## Licence and contact
 
 Everything here is [CC0](LICENSE). Maintained by [Nirium](https://github.com/nirium-protocol). Comments and other
-implementations are welcome: open an issue here or reply in the ERC thread.
+implementations are welcome: open an issue here or reply in the ERC thread. See [CONTRIBUTING](CONTRIBUTING.md) and
+[SECURITY](SECURITY.md).
