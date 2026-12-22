@@ -9,9 +9,10 @@ changes nothing in it. Drafts for discussion: not part of the ERC unless its aut
 
 [![Checks](https://github.com/nirium-protocol/erc-profiles/actions/workflows/checks.yml/badge.svg)](https://github.com/nirium-protocol/erc-profiles/actions/workflows/checks.yml)
 
-Status of the refusal profile, as of 2026-12-22: the ERC's author asked for it as an optional profile and a pull
-request that adds it to his branch is open ([alextitonis/ERCs#1](https://github.com/alextitonis/ERCs/pull/1)). Until
-it is merged and the ERC names it, it is not part of the ERC.
+Status of the refusal profile, as of 2026-12-22: the ERC's author merged it into his branch
+([alextitonis/ERCs#1](https://github.com/alextitonis/ERCs/pull/1)) and the draft now names it as an optional profile.
+The core of the ERC does not depend on it. The ERC itself is still a draft under review
+([ethereum/ERCs#2319](https://github.com/ethereum/ERCs/pull/2319)) and has not been merged.
 
 ## Refusal entries in one example
 
@@ -71,8 +72,9 @@ The reader was also run read-only on the Ethereum, Base, Arbitrum, Avalanche and
 where it found one existing USDC and one native coin transfer of third parties on each.
 
 Both implementations of the rules pass their cases: 31 in Node and 35 in Python (34 without the signature check,
-which is skipped unless `cryptography` 48 or later is installed). Nothing here has sent funds on a mainnet or been audited, and the profile
-is not part of the ERC yet.
+which is skipped unless `cryptography` 48 or later is installed). They were run again on 2026-12-22 on the author's branch
+after the merge (`303b7d1`): 31 in Node, and 34 in Python with the signature check skipped. Nothing here has sent
+funds on a mainnet or been audited.
 
 ## Licence and contact
 
