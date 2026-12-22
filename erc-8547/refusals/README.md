@@ -142,17 +142,19 @@ node read.mjs https://sepolia.base.org example-attestation.json
 `example-attestation.json` is a real run on Base Sepolia on 2026-12-21: four refusals signed first (USDC and the
 native coin), then two of those four payments sent on purpose. Addresses are test wallets and the signing key is
 the public test key, so the file shows the method, not anybody's conduct. `example-report.jsonl` is what
-`read.mjs` returned while that day was still open: the two sent payments are `observed`, and the two others are
-`unknown` (`window_not_covered`). Run again after the day ends, they can become `not_observed`.
+`read.mjs` returned on 2026-12-22 at about 02:15 UTC, after the day had ended and its blocks were finalized: the two
+payments that were sent are `observed`, and the two that were not sent are `not_observed`. The first read, made
+while the day was still open, had returned `unknown` (`window_not_covered`) for those two, as section 3 requires.
 
-`runs/` holds the same exercise on test networks, read on 2026-12-21 while the day was still open:
+`runs/` holds the same exercise on test networks. Each attestation was read twice: on 2026-12-21 while the day was
+still open, and on 2026-12-22 after it ended (`*.report.jsonl` is the second read):
 
-| Network | Token transfer | Native coin transfer |
-|---|---|---|
-| Base Sepolia | observed | observed |
-| Arbitrum Sepolia | observed | observed |
-| Avalanche Fuji | observed | observed |
-| Base Sepolia, test token that keeps 2% | observed, `basis: total` | not applicable |
+| Network and kind | Payment sent | Not sent, day open | Not sent, day ended |
+|---|---|---|---|
+| Base Sepolia, token and native coin | observed | `unknown` | `not_observed` |
+| Arbitrum Sepolia, token and native coin | observed | `unknown` | `not_observed` |
+| Avalanche Fuji, token and native coin | observed | `unknown` | `not_observed` |
+| Base Sepolia, test token that keeps 2% | observed, `basis: total` | not applicable | not applicable |
 
 The token reader was also tried on somebody else's transfer on Polygon Amoy; native coin could not be read
 there, because the free node used did not keep old state.
