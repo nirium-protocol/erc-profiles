@@ -9,10 +9,19 @@ changes nothing in it. Drafts for discussion: not part of the ERC unless its aut
 
 [![Checks](https://github.com/nirium-protocol/erc-profiles/actions/workflows/checks.yml/badge.svg)](https://github.com/nirium-protocol/erc-profiles/actions/workflows/checks.yml)
 
-Status of the refusal profile, as of 2026-12-22: the ERC's author merged it into his branch
-([alextitonis/ERCs#1](https://github.com/alextitonis/ERCs/pull/1)) and the draft now names it as an optional profile.
+Status of the refusal profile, as of 2027-01-02: the ERC's author merged it into the branch of the ERC's pull request
+([alextitonis/ERCs#1](https://github.com/alextitonis/ERCs/pull/1)) and the draft names it as an optional profile.
 The core of the ERC does not depend on it. The ERC itself is still a draft under review
 ([ethereum/ERCs#2319](https://github.com/ethereum/ERCs/pull/2319)) and has not been merged.
+
+Other points of ours that the author took into that branch, with credit in the commit:
+
+- 2026-12-17: an entry without a transaction hash is the agent's own claim, not evidence that no transaction
+  happened. Credited to us and to pipavlo82 ([`58fb98b`](https://github.com/alextitonis/ERCs/commit/58fb98ba99edfa67ec86879c2acd9a71d6722dda)).
+- 2026-12-25: one form for preimages in the coordination profile, which KBryan wrote
+  ([alextitonis/ERCs#4](https://github.com/alextitonis/ERCs/pull/4)).
+- 2026-12-28: `from` and `to` in the refusal profile are whole seconds, with two more test cases
+  ([`b223786`](https://github.com/alextitonis/ERCs/commit/b22378653ae3a04d09c6b788641df23e219ac1b8)).
 
 ## Refusal entries in one example
 
@@ -71,10 +80,10 @@ the second.
 The reader was also run read-only on the Ethereum, Base, Arbitrum, Avalanche and Polygon mainnets on 2026-12-21,
 where it found one existing USDC and one native coin transfer of third parties on each.
 
-Both implementations of the rules pass their cases: 31 in Node and 35 in Python (34 without the signature check,
-which is skipped unless `cryptography` 48 or later is installed). They were run again on 2026-12-22 on the author's branch
-after the merge (`303b7d1`): 31 in Node, and 34 in Python with the signature check skipped. Nothing here has sent
-funds on a mainnet or been audited.
+Both implementations of the rules pass their cases: 37 in Node and 41 in Python (40 without the signature check,
+which is skipped unless `cryptography` 48 or later is installed). On 2026-12-22 they were also run on the author's
+branch after the merge (`303b7d1`), with the cases of that day: 31 in Node, and 34 in Python with the signature check
+skipped. Nothing here has sent funds on a mainnet or been audited.
 
 ## Licence and contact
 
